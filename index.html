@@ -4497,6 +4497,101 @@ window.__ASSETS__ = {"assets/tiles.png": "data:image/png;base64,iVBORw0KGgoAAAAN
 </script>
   <script>
 /**
+ * story_mid.js —— 主线中段的过渡戏
+ *
+ * 现在的节奏问题：
+ *   打完雷兽 → 复命 → 下山 → 找绫华 → 打暴徒 → 回山
+ * 中间几乎没有停顿，像是在跑流程。
+ *
+ * 这轮补的是「打完一场之后」的那口气：
+ * 战斗结束不等于事情结束，人会累、会想、会说些没用的话。
+ */
+(function () {
+  'use strict';
+  const G = (window.G = window.G || {});
+  const CS = G.CUTSCENES || (G.CUTSCENES = []);
+
+  // 打完雷兽之后的余波（在 cs_after_beast 之后播）
+  CS.push({
+    id: 'cs_beast_aftermath',
+    cond: () => G.flags.cs_after_beast && !G.flags.cs_beast_aftermath,
+    name: '',
+    portrait: null,
+    lines: [
+      '（神樱的根还在断着。断口很新，白得像是刚被削过。）',
+      '（你伸手碰了一下，指尖有雷的余温。）',
+      '（远处传来社里的人声。他们在喊什么，听不清。）',
+      '（但你听得懂那个语调——是「结束了」的那种喊法。）',
+    ],
+    onEnd: () => G.flagSet('cs_beast_aftermath'),
+  });
+
+  // 下山之前：在鸟居前停一下
+  CS.push({
+    id: 'cs_before_downhill',
+    cond: () => G.flags.chapter1_done && !G.flags.cs_before_downhill && G.currentMap === 'shrine',
+    name: '八重神子',
+    portrait: 'miko',
+    lines: [
+      '「要下去了？」',
+      '「山下和山上不一样。山上的人怕你，山下的不怕。」',
+      '「不是因为他们胆子大。是因为他们不知道你是谁。」',
+      '「……这其实是好事。」',
+      '「去吧。别把这里的事带下去。」',
+      '「也别把下面的事带上来。」',
+      '「两头都装着，人会撑坏的。」',
+    ],
+    onEnd: () => G.flagSet('cs_before_downhill'),
+  });
+
+  // 到町街看见街景
+  CS.push({
+    id: 'cs_town_market',
+    cond: () => G.flags.cs_enter_town && !G.flags.cs_town_market,
+    name: '',
+    portrait: null,
+    lines: [
+      '（街上有一家铺子，门开着，里面没人。）',
+      '（柜台上摆着没卖完的团子，用布盖着。）',
+      '（布上有灰。灰上有一个手印。）',
+      '（你忽然想起，这条街已经三天没有商队了。）',
+    ],
+    onEnd: () => G.flagSet('cs_town_market'),
+  });
+
+  // 回山复命的路上
+  CS.push({
+    id: 'cs_climb_back',
+    cond: () => G.flags.chapter2_done && !G.flags.cs_climb_back && G.currentMap === 'shrine',
+    name: '',
+    portrait: null,
+    lines: [
+      '（石阶还是那么多级。你数了一次，一百二十七。）',
+      '（数和浅葱说的一样。）',
+      '（她大概没数错，只是每次都从头开始。）',
+    ],
+    onEnd: () => G.flagSet('cs_climb_back'),
+  });
+
+  // 进奥宫之前，在门口
+  CS.push({
+    id: 'cs_before_depths',
+    cond: () => G.flags.chapter2_done && !G.flags.cs_before_depths && G.currentMap === 'shrine'
+      && G.player && G.player.x < 12 * 16,
+    name: '',
+    portrait: null,
+    lines: [
+      '（西侧的这道门，平时是关着的。）',
+      '（现在门开着。门轴上有新的磨痕。）',
+      '（有人从这边下去过。而且不止一次。）',
+    ],
+    onEnd: () => G.flagSet('cs_before_depths'),
+  });
+})();
+
+</script>
+  <script>
+/**
  * story_quest.js —— 两条支线的开始与交付
  *
  * 开始：跟 NPC 说完话就接（onEnd 设旗标）
