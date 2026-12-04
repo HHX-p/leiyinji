@@ -4592,6 +4592,56 @@ window.__ASSETS__ = {"assets/tiles.png": "data:image/png;base64,iVBORw0KGgoAAAAN
 </script>
   <script>
 /**
+ * story_end.js —— 终章前后的归位戏
+ *
+ * 原来：打完最终 BOSS → 回社殿找神子 → 立刻滚字幕。
+ * 中间少了「一切归位」的那一段。
+ *
+ * 这两段放在「打完 BOSS」和「找神子」之间。
+ */
+(function () {
+  'use strict';
+  const G = (window.G = window.G || {});
+  const CS = G.CUTSCENES || (G.CUTSCENES = []);
+
+  // 一、离开奥宫之前
+  CS.push({
+    id: 'cs_leave_depths',
+    cond: () => G.flags.final_boss && !G.flags.cs_leave_depths
+      && G.currentMap === 'depths',
+    name: '',
+    portrait: null,
+    lines: [
+      '（你回头看了一眼。）',
+      '（祭坛上的东西已经没有了。石台是空的，石台上有一层很薄的灰。）',
+      '（风从这个方向吹过去——虽然在这么深的地方，不该有风。）',
+      '（那层灰被吹动了一下，然后平了。）',
+      '（像是有人在你走后，把地方收拾干净。）',
+    ],
+    onEnd: () => G.flagSet('cs_leave_depths'),
+  });
+
+  // 二、回到大社
+  CS.push({
+    id: 'cs_return_shrine',
+    cond: () => G.flags.final_boss && !G.flags.cs_return_shrine
+      && G.currentMap === 'shrine',
+    name: '',
+    portrait: null,
+    lines: [
+      '（社殿的灯亮着。）',
+      '（已经很晚了。神樱的枝子在灯下是灰的，不是粉的。）',
+      '（台阶上有一个人坐过的痕迹。旁边放着一只空酒壶。）',
+      '（壶是温的。）',
+      '（她一直在这儿等。）',
+    ],
+    onEnd: () => G.flagSet('cs_return_shrine'),
+  });
+})();
+
+</script>
+  <script>
+/**
  * story_quest.js —— 两条支线的开始与交付
  *
  * 开始：跟 NPC 说完话就接（onEnd 设旗标）
