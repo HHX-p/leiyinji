@@ -4888,6 +4888,64 @@ window.__ASSETS__ = {"assets/tiles.png": "data:image/png;base64,iVBORw0KGgoAAAAN
 </script>
   <script>
 /**
+ * barks.js —— 战斗中的角色台词
+ *
+ * 世界里有「沿途议论」（BANTER），战斗里一直没人说话。
+ * 三个时机：
+ *   burst  放大招时的宣言
+ *   low    血量第一次掉到三成以下
+ *   down   倒下
+ */
+(function () {
+  'use strict';
+  const G = (window.G = window.G || {});
+
+  G.BARKS = {
+    ei: {
+      burst: ['「此刀，斩断因果。」', '「雷罚，降下。」', '「不要回头。」'],
+      low: ['「……还站着。」', '「不算什么。」', '「我见过更重的伤。」'],
+      down: ['「……又是这里。」', '「别管我。」', '「我还有话没说完。」'],
+    },
+    miko: {
+      burst: ['「杀了你哦。」', '「哎呀，动真格了。」', '「睁大眼睛看好。」'],
+      low: ['「啧，衣服破了。」', '「你也就会这点本事。」', '「我还没认真呢。」'],
+      down: ['「……真是的。」', '「喂，喂，别挡着我。」', '「狐狸也有打盹的时候。」'],
+    },
+    ayaka: {
+      burst: ['「神里流·冰华，请指教。」', '「得罪了。」', '「雪之下，无路可走。」'],
+      low: ['「还撑得住。」', '「……不能倒。」', '「这里，我一步不退。」'],
+      down: ['「抱歉……先失陪了。」', '「兄长……对不起。」', '「这一着，是我的疏忽。」'],
+    },
+    kazuha: {
+      burst: ['「风啊——听我号令。」', '「落叶，归矣。」', '「这一刀，借风一用。」'],
+      low: ['「风还没停。」', '「……有点凉。」', '「没关系，还握得住。」'],
+      down: ['「风……先走了。」', '「这一阵风，到此为止。」', '「别皱眉。没必要。」'],
+    },
+    sara: {
+      burst: ['「天狗之羽，随风而起。」', '「在将军大人面前，退下。」', '「招引——坠落。」'],
+      low: ['「狗不会那么容易倒。」', '「这点伤，不妨事。」', '「我还能战。」'],
+      down: ['「……失职了。」', '「将军大人，恕我先退。」', '「天狗也会坠落啊。」'],
+    },
+    lumine: {
+      burst: ['「这就送你走。」', '「别眨眼。」', '「风来了，站好。」'],
+      low: ['「唔……还行。」', '「不疼，不疼。」', '「派蒙，别吵，我还没倒。」'],
+      down: ['「……对不起，得歇一会儿。」', '「这里……我走不动了。」', '「别担心我。」'],
+    },
+  };
+
+  /** 拿一句台词（没配这个角色就返回 null） */
+  G.bark = function (id, kind) {
+    const set = G.BARKS[id];
+    if (!set) return null;
+    const list = set[kind];
+    if (!list || !list.length) return null;
+    return list[Math.floor(Math.random() * list.length)];
+  };
+})();
+
+</script>
+  <script>
+/**
  * battle-data.js —— 战斗数值与技能表（按《原神》设定）
  * 元素：雷 火 水 冰 风 岩 草
  * 反应：感电 超载 超导 蒸发 融化 扩散 结晶 原激化
@@ -5781,6 +5839,18 @@ window.__ASSETS__ = {"assets/tiles.png": "data:image/png;base64,iVBORw0KGgoAAAAN
   }
 
   // ---------- 回合 ----------
+  /** 战斗台词：每个时机每场只说一次，别刷屏 */
+  function barkOnce(c, kind) {
+    const b = G.battle;
+    if (!b || !G.bark || !c) return;
+    b.barks = b.barks || {};
+    const key = c.id + ':' + kind;
+    if (b.barks[key]) return;
+    b.barks[key] = true;
+    const line = G.bark(c.id, kind);
+    if (line) pushLog(`${c.name}：${line}`);
+  }
+
   function playerAct(skillId) {
     const b = G.battle;
     const actor = cur();
@@ -5811,6 +5881,7 @@ window.__ASSETS__ = {"assets/tiles.png": "data:image/png;base64,iVBORw0KGgoAAAAN
     // 反应或高伤害时卡一帧，比单纯闪白更有「打到了」的感觉
     b.hitStop = (res.react ? 0.10 : res.dmg > 200 ? 0.07 : 0.03);
     pushLog(`${actor.name} · ${skill.name}　-${res.dmg}`);
+    if (skill.kind === 'q') barkOnce(actor, 'burst');
 
     // 反馈延后到挥砍接触那一刻，而不是按下按钮就炸
     const elemC = (G.ELEM[skill.element || actor.element] || {}).c || '#f3ecde';
@@ -5944,8 +6015,10 @@ window.__ASSETS__ = {"assets/tiles.png": "data:image/png;base64,iVBORw0KGgoAAAAN
     spawnText(108, 116, String(res.dmg), '#ff6b5e');
     spawnParticles(108, 140, '#c0392b', 8);
     pushLog(`${b.enemy.name} · ${move.name}　-${res.dmg}`);
+    if (target.hp > 0 && target.hp / target.maxHp < 0.3) barkOnce(target, 'low');
     if (target.hp <= 0) {
       pushLog(`${target.name} 倒下了。`);
+      barkOnce(target, 'down');
       const nx = nextAlive();
       if (b.party[nx].hp <= 0) {
         b.phase = 'lose';
