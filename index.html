@@ -9863,6 +9863,23 @@ window.__ASSETS__ = {"assets/tiles.png": "data:image/png;base64,iVBORw0KGgoAAAAN
         const n = a.ref;
         if (n.kind === 'cat') G.drawCat(ctx, n.x, n.y, G.camera, clock);
         else G.drawChar(ctx, n.sprite, n.x, n.y, n.dir || 0, 0, G.camera);
+        // 还有新话没说的人，头顶冒个小气泡（浅葱有十几轮，不提示很难发现）
+        if (n.talks && n.talks.length) {
+          const said = (G.progress.talk || {})[n.id] || 0;
+          if (said < n.talks.length) {
+            const bx = Math.round(n.x - G.camera.x);
+            const by = Math.round(n.y - G.camera.y) - 24 + Math.sin(clock * 3 + n.x) * 1.2;
+            ctx.fillStyle = 'rgba(24,20,26,0.82)';
+            G.roundRect(ctx, bx - 6, by - 5, 12, 9, 3);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(255,214,120,0.95)';
+            for (let d = -1; d <= 1; d++) {
+              ctx.beginPath();
+              ctx.arc(bx + d * 3, by - 0.5, 1, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
       } else if (a.kind === 'foe') {
         const e = a.ref;
         const x = Math.round(e.x - G.camera.x);
